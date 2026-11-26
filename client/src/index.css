@@ -455,6 +455,57 @@
   color: var(--saffron-soft);
 }
 
+.schedule-switcher {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  margin-left: auto;
+  padding: 0.28rem;
+  border: 1px solid rgba(255, 250, 240, 0.22);
+  background: rgba(7, 21, 30, 0.2);
+}
+
+.schedule-switch {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 8.4rem;
+  padding: 0.58rem 0.72rem;
+  border: 1px solid transparent;
+  color: rgba(255, 250, 240, 0.62);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-align: left;
+  text-transform: uppercase;
+  transition: color 180ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.schedule-switch small {
+  color: rgba(255, 250, 240, 0.42);
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+.schedule-switch:hover,
+.schedule-switch.active {
+  border-color: rgba(240, 185, 79, 0.56);
+  color: var(--saffron-soft);
+  background: rgba(240, 185, 79, 0.12);
+}
+
+.schedule-switch.active small {
+  color: rgba(255, 250, 240, 0.68);
+}
+
+.schedule-switch:active {
+  transform: scale(0.97);
+}
+
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.56fr) minmax(340px, 0.84fr);
@@ -1934,5 +1985,37 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .intro-strip {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .schedule-switcher {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .schedule-switch {
+    flex: 1;
+  }
+
+  .group-note {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .schedule-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .schedule-switch {
+    min-width: 0;
   }
 }

@@ -34,87 +34,11 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-type ExamEntry = {
-  id: string;
-  kind: "exam" | "no-exam";
-  day: string;
-  shortDate: string;
-  course?: string;
-  name?: string;
-  room?: string;
-  start?: Date;
-  end?: Date;
-};
+import { SCHEDULES, type ExamEntry } from "@shared/examSchedules";
 
 const EXAM_TIME = "9:30 a.m. – 12:30 p.m.";
 const DHAKA_TIME_ZONE = "Asia/Dhaka";
 const DAY = 24 * 60 * 60 * 1000;
-
-const EXAMS: ExamEntry[] = [
-  {
-    id: "ipe-4607",
-    kind: "exam",
-    day: "Friday",
-    shortDate: "28 Aug",
-    course: "IPE 4607",
-    name: "Control Engineering and Industrial Automation",
-    room: "3rd AcB 104, 105, 108 · 2nd AcB 201, 202, 304",
-    start: new Date("2026-08-28T03:30:00.000Z"),
-    end: new Date("2026-08-28T06:30:00.000Z"),
-  },
-  {
-    id: "ipe-4603",
-    kind: "exam",
-    day: "Monday",
-    shortDate: "31 Aug",
-    course: "IPE 4603",
-    name: "Manufacturing Planning and Control",
-    room: "3rd AcB 104, 105, 108 · 2nd AcB 201, 202, 304",
-    start: new Date("2026-08-31T03:30:00.000Z"),
-    end: new Date("2026-08-31T06:30:00.000Z"),
-  },
-  {
-    id: "ipe-4605",
-    kind: "exam",
-    day: "Wednesday",
-    shortDate: "02 Sep",
-    course: "IPE 4605",
-    name: "Quality Control and Management",
-    room: "3rd AcB 104, 105, 108 · 2nd AcB 201, 202, 304",
-    start: new Date("2026-09-02T03:30:00.000Z"),
-    end: new Date("2026-09-02T06:30:00.000Z"),
-  },
-  {
-    id: "no-exam-04-sep",
-    kind: "no-exam",
-    day: "Friday",
-    shortDate: "04 Sep",
-  },
-  {
-    id: "ipe-4609",
-    kind: "exam",
-    day: "Monday",
-    shortDate: "07 Sep",
-    course: "IPE 4609",
-    name: "Product Design I",
-    room: "3rd AcB 104, 105, 108 · 2nd AcB 201, 202, 304",
-    start: new Date("2026-09-07T03:30:00.000Z"),
-    end: new Date("2026-09-07T06:30:00.000Z"),
-  },
-  {
-    id: "ipe-4611",
-    kind: "exam",
-    day: "Thursday",
-    shortDate: "10 Sep",
-    course: "IPE 4611",
-    name: "Operations Research",
-    room: "3rd AcB 104, 105, 108 · 2nd AcB 201, 202, 304",
-    start: new Date("2026-09-10T03:30:00.000Z"),
-    end: new Date("2026-09-10T06:30:00.000Z"),
-  },
-];
-
-const LIVE_EXAMS = EXAMS.filter((entry): entry is ExamEntry & { kind: "exam"; start: Date; end: Date } => entry.kind === "exam");
 
 function formatDate(date: Date, options: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -134,8 +58,10 @@ function formatTime(date: Date) {
     .replace(" ", "");
 }
 
-function getNextExam(now: number) {
-  return LIVE_EXAMS.find((exam) => exam.end.getTime() > now) ?? null;
+function getNextExam(now: number, exams: ExamEntry[]) {
+  return exams
+    .filter((entry): entry is ExamEntry & { kind: "exam"; start: Date; end: Date } => entry.kind === "exam")
+    .find((exam) => exam.end.getTime() > now) ?? null;
 }
 
 function readFileAsBase64(file: File) {
@@ -250,6 +176,7 @@ function ScheduleRow({
 
 export default function Home() {
   const [now, setNow] = useState(() => Date.now());
+  const [scheduleId, setScheduleId] = useState<"sixth" | "seventh">("sixth");
   const [trackingMode, setTrackingMode] = useState<"next" | string>("next");
   const [privateLinkTitle, setPrivateLinkTitle] = useState("");
   const [privateLinkUrl, setPrivateLinkUrl] = useState("");
@@ -258,6 +185,9 @@ export default function Home() {
   const { theme, toggleTheme } = useTheme();
   const { user, loading: authLoading, isAuthenticated } = useAuth();
   const isAdmin = user?.role === "admin";
+  const activeSchedule = SCHEDULES.find((schedule) => schedule.id === scheduleId) ?? SCHEDULES[0];
+  const exams = activeSchedule.exams;
+  const liveExams = useMemo(() => exams.filter((entry): entry is ExamEntry & { kind: "exam"; start: Date; end: Date } => entry.kind === "exam"), [exams]);
   const materialsQuery = trpc.materials.list.useQuery(undefined, { enabled: isAuthenticated });
   const sharedMaterialsQuery = trpc.materials.shared.useQuery();
   const trpcUtils = trpc.useUtils();
@@ -301,9 +231,9 @@ export default function Home() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const nextExam = useMemo(() => getNextExam(now), [now]);
-  const selectedExam = trackingMode === "next" ? nextExam : LIVE_EXAMS.find((exam) => exam.id === trackingMode) ?? nextExam;
-  const displayExam = selectedExam ?? LIVE_EXAMS[LIVE_EXAMS.length - 1];
+  const nextExam = useMemo(() => getNextExam(now, exams), [now, exams]);
+  const selectedExam = trackingMode === "next" ? nextExam : liveExams.find((exam) => exam.id === trackingMode) ?? nextExam;
+  const displayExam = selectedExam ?? liveExams[liveExams.length - 1];
   const isNext = Boolean(nextExam && displayExam.id === nextExam.id);
   const isActive = now >= displayExam.start.getTime() && now < displayExam.end.getTime();
   const isPast = now >= displayExam.end.getTime();
@@ -314,6 +244,11 @@ export default function Home() {
   const seconds = Math.floor((rawDifference % (60 * 1000)) / 1000);
   const currentDate = formatDate(new Date(now), { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
   const currentTime = formatTime(new Date(now));
+
+  const handleScheduleChange = (nextSchedule: "sixth" | "seventh") => {
+    setScheduleId(nextSchedule);
+    setTrackingMode("next");
+  };
 
   const getStatusLabel = () => {
     if (isActive) return "The paper is in progress";
@@ -376,7 +311,7 @@ export default function Home() {
         <div className="header-actions">
           <div className="header-context">
             <span className="header-status-dot" aria-hidden="true" />
-            <span>Summer semester · 6th semester</span>
+            <span>Summer semester · {activeSchedule.shortLabel}</span>
             <span className="header-divider" aria-hidden="true" />
           </div>
           <button
@@ -398,6 +333,21 @@ export default function Home() {
             <span className="eyebrow"><Sun size={14} aria-hidden="true" /> Your study horizon</span>
             <p className="current-date">{currentDate}<span>·</span>{currentTime}</p>
           </div>
+          <div className="schedule-switcher" role="tablist" aria-label="Choose examination schedule">
+            {SCHEDULES.map((schedule) => (
+              <button
+                key={schedule.id}
+                type="button"
+                role="tab"
+                aria-selected={schedule.id === scheduleId}
+                className={cn("schedule-switch", schedule.id === scheduleId && "active")}
+                onClick={() => handleScheduleChange(schedule.id)}
+              >
+                {schedule.shortLabel}
+                <small>{schedule.id === "seventh" ? "Mid examination" : "Final examination"}</small>
+              </button>
+            ))}
+          </div>
           <p className="group-note"><span>Group A</span> / Morning session / {EXAM_TIME}</p>
         </section>
 
@@ -410,7 +360,7 @@ export default function Home() {
                 <span className="pulse-dot" aria-hidden="true" />
                 <span>{getStatusLabel()}</span>
                 <span className="countdown-kicker-rule" aria-hidden="true" />
-                <span className="countdown-kicker-index">01 / 05</span>
+                <span className="countdown-kicker-index">01 / {String(liveExams.length).padStart(2, "0")}</span>
               </div>
               <div className="countdown-heading-row">
                 <div>
@@ -452,7 +402,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="countdown-corner-note">IUT · FINAL EXAMINATION ROUTINE · 2024–25</div>
+            <div className="countdown-corner-note">IUT · {activeSchedule.label.toUpperCase()}</div>
           </article>
 
           <aside className="routine-card" id="routine">
@@ -461,10 +411,10 @@ export default function Home() {
                 <span className="eyebrow dark-eyebrow"><CalendarDays size={14} aria-hidden="true" /> Full routine</span>
                 <h2>Keep the whole run in view.</h2>
               </div>
-              <span className="routine-count">05 papers</span>
+              <span className="routine-count">{liveExams.length} papers</span>
             </div>
             <div className="schedule-list">
-              {EXAMS.map((entry) => {
+              {exams.map((entry) => {
                 const entryIsPast = entry.kind === "exam" && now >= entry.end!.getTime();
                 const entryIsNext = entry.kind === "exam" && nextExam?.id === entry.id;
                 const entryIsSelected = entry.kind === "exam" && displayExam.id === entry.id;
