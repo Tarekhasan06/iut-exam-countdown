@@ -465,6 +465,54 @@
   background: rgba(7, 21, 30, 0.2);
 }
 
+.schedule-current {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 8.4rem;
+  align-content: center;
+  padding: 0.58rem 0.72rem;
+  color: var(--saffron-soft);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.schedule-current small {
+  color: rgba(255, 250, 240, 0.62);
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+.schedule-toggle {
+  align-self: stretch;
+  padding: 0.58rem 0.72rem;
+  border: 1px solid rgba(240, 185, 79, 0.42);
+  color: rgba(255, 250, 240, 0.8);
+  background: rgba(240, 185, 79, 0.08);
+  font-family: inherit;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  transition: color 180ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.schedule-toggle:hover {
+  border-color: var(--saffron);
+  color: var(--saffron-soft);
+  background: rgba(240, 185, 79, 0.16);
+}
+
+.schedule-toggle:active {
+  transform: scale(0.97);
+}
+
 .schedule-switch {
   display: grid;
   gap: 0.2rem;
@@ -2013,6 +2061,14 @@
   .schedule-switcher {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+
+  .schedule-current {
+    min-width: 0;
+  }
+
+  .schedule-toggle {
+    min-width: 0;
   }
 
   .schedule-switch {

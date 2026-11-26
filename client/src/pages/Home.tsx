@@ -176,7 +176,7 @@ function ScheduleRow({
 
 export default function Home() {
   const [now, setNow] = useState(() => Date.now());
-  const [scheduleId, setScheduleId] = useState<"sixth" | "seventh">("sixth");
+  const [scheduleId, setScheduleId] = useState<"sixth" | "seventh">("seventh");
   const [trackingMode, setTrackingMode] = useState<"next" | string>("next");
   const [privateLinkTitle, setPrivateLinkTitle] = useState("");
   const [privateLinkUrl, setPrivateLinkUrl] = useState("");
@@ -333,20 +333,19 @@ export default function Home() {
             <span className="eyebrow"><Sun size={14} aria-hidden="true" /> Your study horizon</span>
             <p className="current-date">{currentDate}<span>·</span>{currentTime}</p>
           </div>
-          <div className="schedule-switcher" role="tablist" aria-label="Choose examination schedule">
-            {SCHEDULES.map((schedule) => (
-              <button
-                key={schedule.id}
-                type="button"
-                role="tab"
-                aria-selected={schedule.id === scheduleId}
-                className={cn("schedule-switch", schedule.id === scheduleId && "active")}
-                onClick={() => handleScheduleChange(schedule.id)}
-              >
-                {schedule.shortLabel}
-                <small>{schedule.id === "seventh" ? "Mid examination" : "Final examination"}</small>
-              </button>
-            ))}
+          <div className="schedule-switcher" aria-label="Current examination schedule">
+            <div className="schedule-current">
+              <strong>{activeSchedule.shortLabel}</strong>
+              <small>{scheduleId === "seventh" ? "Mid examination" : "Final examination"}</small>
+            </div>
+            <button
+              type="button"
+              className="schedule-toggle"
+              onClick={() => handleScheduleChange(scheduleId === "seventh" ? "sixth" : "seventh")}
+              aria-label={scheduleId === "seventh" ? "Show 6th Semester final examination" : "Return to 7th Semester mid examination"}
+            >
+              {scheduleId === "seventh" ? "View 6th Semester" : "Back to 7th Semester"}
+            </button>
           </div>
           <p className="group-note"><span>Group A</span> / Morning session / {EXAM_TIME}</p>
         </section>
